@@ -9,11 +9,32 @@ This repository contains the Solidity smart contracts. The web app and Keeper se
 ## Open a position
 
 1. Choose a network in Liquidity Manager and connect your wallet to the same network. Keep some of the network’s native token for gas.
-2. Select both tokens and verify their addresses and the pool fee. You can also start from **Pools → Add liquidity** to fill in the pair and fee automatically.
+2. Select both tokens or start from [Pools](#pools). Verify both token addresses and use [Review pools](#review-pools) to check the pair and fee.
 3. Enter both amounts or deposit just one token for [one-sided liquidity](#one-sided-liquidity). Under **Strategy**, choose **Dynamic Curve** or **Dynamic Spot**.
 4. Set the outer range with the round handles or **Min MC** and **Max MC**. MC stands for market capitalization. Drag the vertical markers to set the inner thresholds. With **Dynamic Curve**, also set **Concentration**.
 5. Check the chart, slippage and automation settings. Select **Create position** and review each wallet request. Token approvals alone do not open a position.
 6. After the creation transaction confirms, find the position under **Positions** on the same network.
+
+## Pools
+
+Open [Pools](https://uservault.fun/app#pools) on your network and search by token, pair or address. You can buy a token and add liquidity from the same row.
+
+- **Swap** opens with both tokens selected. Check that **Buy** shows the token you want. Use the arrow to reverse the pair if needed, enter the amount and review the quote before confirming in your wallet. The app compares available routes, so the swap may use a different pool.
+- **Add liquidity** opens the position form with the pair and, when available, the fixed fee filled in. If you already hold the tokens, you can skip the swap. Check the fee, enter your deposit, choose a strategy and range, then select **Create position**.
+
+If your pair and fee match an existing pool, you open a new **position** in that pool. Liquidity Manager creates a **new pool** only for a new pair or a fee that is new to that pair.
+
+For example, suppose ETH/USDG has a 0.30% pool. Keeping 0.30% opens a position there. Changing the fee to 0.31% creates a pool only if ETH/USDG has no 0.31% pool yet.
+
+## Review pools
+
+**Pools** shows a selection of pools. If a pair is missing, open [Liquidity Manager](https://uservault.fun/app#liquidity) and select any supported token by name or contract address.
+
+1. Choose the **Second token** and click **Review pools**. The list includes Uniswap v2, v3 and v4 pools containing that token on your network, sorted by 24-hour trading volume. Scroll to see more.
+2. Look for both tokens in either order. Check the **v4** label and the **fee (%)** under the pair name, then compare **TVL** (total value locked) and volume. A ⚡ marks a dynamic fee that can change.
+3. The list is for reference only. Enter your chosen fee in **Pool fee (%)**. For a new pool, the preview says **“The pool will be initialized with this position.”** [Check the starting price](https://uservault.fun/docs#pool-price-check) before signing.
+
+[Using the Pools tab](https://uservault.fun/docs#pools) · [Checking a pair and fee](https://uservault.fun/docs#check-pool-fee)
 
 ## Choose a distribution
 
