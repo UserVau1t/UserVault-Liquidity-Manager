@@ -10,29 +10,38 @@ This repository contains the Solidity smart contracts. The web app and Keeper se
 
 1. Choose a network in Liquidity Manager and connect your wallet to the same network. Keep some of the network’s native token for gas.
 2. Select both tokens and verify their addresses and the pool fee. You can also start from **Pools → Add liquidity** to fill in the pair and fee automatically.
-3. Enter both amounts or deposit just one token for [one-sided liquidity](#one-sided-liquidity). Set the outer range with the sliders or **Min MC** and **Max MC**. MC stands for market capitalization. Actual boundaries depend on the pool’s tick spacing.
-4. Choose **Concentration**, review slippage and enable any automation you want. Select **Create position** and review each wallet request. Token approvals alone do not open a position.
-5. After the creation transaction confirms, find the position under **Positions** on the same network.
+3. Enter both amounts or deposit just one token for [one-sided liquidity](#one-sided-liquidity). Under **Strategy**, choose **Dynamic Curve** or **Dynamic Spot**.
+4. Set the outer range with the round handles or **Min MC** and **Max MC**. MC stands for market capitalization. Drag the vertical markers to set the inner thresholds. With **Dynamic Curve**, also set **Concentration**.
+5. Check the chart, slippage and automation settings. Select **Create position** and review each wallet request. Token approvals alone do not open a position.
+6. After the creation transaction confirms, find the position under **Positions** on the same network.
 
 ## Choose a distribution
 
-| Mode | Concentration | How liquidity is placed | Lower and Upper |
-| --- | --- | --- | --- |
-| Pyramid | 1–99% | Each token has its own target allocation near the center. The rest goes into outer steps. | Set the central range and the usual rebalance thresholds, starting at 1% per side. |
-| Linear | 100% | Each funded side has one band within the outer range. | Set rebalance thresholds independently of the outer range, starting at 0.01% per side. |
+**Dynamic Curve** lets you decide how much of each token to place near the opening price. **Dynamic Spot** puts each funded side in one continuous band. [Compare the two strategies on the same chart](https://uservault.fun/docs#liquidity-manager).
 
-Suppose ETH trades at $2,000 and you have 1,000 USDC and 0.5 ETH available after fees. At 40% concentration, the pyramid targets 400 USDC and 0.2 ETH in the two steps closest to the opening price. At 100%, each token funds one continuous band.
+| Setting | Dynamic Curve | Dynamic Spot |
+| --- | --- | --- |
+| Liquidity depth | Changes from step to step. | Stays constant within each band. The two sides can have different depths. |
+| Concentration | Set a target of 1–99% for the nearest step of each token. The rest goes into outer steps. | No concentration field. Each side has one band with no outer steps. |
+| Inner markers | Set the central zone and the inner rebalance thresholds. Each marker must be at least 1% from the center and inside the outer range. | Set only the inner rebalance thresholds, starting at 0.01% per side. Moving them leaves the funded range unchanged. |
 
-![ETH/USDC with both tokens deposited. The pyramid has three blue steps below $2,000 and twelve green steps above it. Linear has one band on each side.](./docs/images/distributions.svg)
+### Same deposit, two strategies
 
-The dashed line marks the opening price. Height shows liquidity depth on the same scale in both charts. [Why equal dollar amounts can produce different heights](https://uservault.fun/docs#eth-usdc-depth).
+Suppose ETH trades at $2,000. You choose a range from $500 to $8,000 and have 1,000 USDC and 0.5 ETH available after fees.
+
+- **Dynamic Curve** with 40% concentration and inner markers at −25% and +25% targets 400 USDC from $1,500 to $2,000 and 0.2 ETH from $2,000 to $2,500. The remaining 600 USDC and 0.3 ETH fund the outer steps.
+- **Dynamic Spot** places 1,000 USDC across the band from $500 to $2,000 and 0.5 ETH across the band from $2,000 to $8,000.
+
+![ETH/USDC at $2,000. Dynamic Curve has three blue steps below the opening price and twelve green steps above it. Dynamic Spot has one band on each side.](./docs/images/distributions.svg)
+
+The dashed line marks the opening price. Bar height shows liquidity depth on the same scale in both charts. The pool’s tick spacing can shift the actual boundaries. [Why equal dollar amounts can produce different heights](https://uservault.fun/docs#eth-usdc-depth).
 
 ## One-sided liquidity
 
-You can open **Pyramid** and **Linear** positions with just one token. Select both tokens to identify the pool. Enter the amount you want to deposit and leave the other amount blank or at zero. The preview shows only the funded side.
+Both strategies support a deposit of just one token. Select both tokens to identify the pool, then enter one amount and leave the other blank or at zero. The preview shows only the funded side.
 
-- **Pyramid (1–99%)** distributes the deposited token across several steps. At 40% concentration, 1,000 USDC after fees targets 400 USDC in the nearest step and 600 USDC across the outer steps.
-- **Linear (100%)** puts the same 1,000 USDC into one band. Move the outer boundary on the funded side to change its width. **Lower** and **Upper** set the rebalance triggers.
+- **Dynamic Curve** at 40% concentration targets 400 USDC of a 1,000 USDC deposit in the nearest step and spreads the remaining 600 USDC across outer steps.
+- **Dynamic Spot** puts the same 1,000 USDC into one band. Move the outer boundary on the funded side to change its width.
 
 For ETH/USDC at $2,000 per ETH, the token you deposit determines which side is funded.
 
@@ -49,7 +58,7 @@ These charts illustrate the ranges before tick rounding. A one-sided deposit can
 
 ## Manage and automate
 
-Use **Edit automation** to choose which actions the Keeper can submit. The on-chain Reviewer checks the applicable conditions.
+Both strategies support automation. Use **Edit automation** to choose which actions the Keeper can submit. The on-chain Reviewer checks the applicable conditions.
 
 - **Auto-claim and Auto-reinvest** let you split earned fees between your wallet and the position. Reinvestment keeps the same center and returns any unused portion to your wallet. The minimum [fee threshold](https://uservault.fun/docs#automation) is $10 after gas and service fees.
 - **Auto-rebalance** rebuilds the range using the available token balances. It does not force a swap to equalize the two sides. Paying fees or gas can still require a conversion.
@@ -75,7 +84,7 @@ Network gas and swap costs are separate. Keeper gas reimbursement for rebalances
 
 ## Contract guide
 
-The [v1.1 contracts](./contracts/liquidity-manager-v1.1/) use the `Pyramid` prefix for both distribution modes.
+The [v1.1 contracts](./contracts/liquidity-manager-v1.1/) use the `Pyramid` prefix for both strategies. In the contract’s range settings, `nearPct` values from 1 to 99 select Dynamic Curve. A value of 100 selects Dynamic Spot.
 
 | Component | Responsibility |
 | --- | --- |
