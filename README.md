@@ -116,6 +116,8 @@ The [v1.1 contracts](./contracts/liquidity-manager-v1.1/) use the `Pyramid` pref
 
 ## Risks and disclaimer
 
+UserVault is neither a financial platform nor a financial intermediary. It does not provide financial services.
+
 UserVault provides software and information. It does not provide financial or investment advice or promise earnings. A position can earn fees and still lose value. Price changes, slippage, failed transactions and smart contract failures can cause a partial or total loss of funds.
 
 You are responsible for your decisions and automation settings. UserVault is provided “as is” without warranties. To the extent permitted by applicable law, UserVault and its contributors are not liable for losses arising from your use of the protocol.
